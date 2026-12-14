@@ -75,13 +75,14 @@ class Chatbot:
             if details(q) - details(doc):
                 return FALLBACK, None, score, "unsupported detail"
             answer = row["answer"]
-            prompt = (f"Use only the context. Copy the complete answer exactly. "
-                      f"If missing, reply unknown. Context: {answer}\nQuestion: {q}\nAnswer:")
+            prompt = (f"{q}\nCopy the correct answer from the options. "
+                      f"Use only the given text. If missing choose unknown.\n"
+                      f"OPTIONS:\n- {answer}\n- unknown")
             inputs = self.tokenizer(prompt, return_tensors="pt")
             output = self.model.generate(**inputs, max_new_tokens=70, do_sample=False)
             draft = self.tokenizer.decode(output[0], skip_special_tokens=True).strip()
             if draft.lower().strip(".") == "unknown":
                 return FALLBACK, None, score, "model abstained"
-            if draft == answer:
-                return draft, row, score, "verified generation"
+            if draft.rstrip(".") == answer.rstrip("."):
+                return draft.rstrip(".") + ".", row, score, "verified generation"
             return answer, row, score, "source quote"
