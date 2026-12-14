@@ -1,5 +1,5 @@
 from pathlib import Path
-from rag import Chatbot, FALLBACK
+from src.chatbot import Chatbot, FALLBACK
 
 cases = [
     ("Factual","How much is the application fee?",1),

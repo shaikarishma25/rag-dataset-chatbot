@@ -1,6 +1,5 @@
 import streamlit as st
-from pathlib import Path
-DATA = Path(__file__).parent / "data/college_faq.csv"
+from src.data_loader import DATA
 
 st.set_page_config(page_title="Ask Admissions", page_icon="🎓")
 st.markdown("**MIT  /  FIRST-YEAR FAQ**")
@@ -11,7 +10,7 @@ st.caption("Independent student demo · Check MIT Admissions for current require
 
 @st.cache_resource
 def load(dataset):
-    from rag import Chatbot
+    from src.chatbot import Chatbot
     return Chatbot()
 
 
