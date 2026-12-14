@@ -31,11 +31,17 @@ Expand the answer to inspect the evidence. Ask one self-contained question at a 
 3. **[Represent meaning](src/embeddings.py).** Sentence Transformers MiniLM converts each chunk into 384 numbers. Normalizing gives every vector length one. Questions with similar meanings should point in similar directions.
 4. **[Index the rows](src/vector_store.py).** FAISS stores the vectors in CSV order. An index position maps back to a row, whose ID stays visible to the user. A hash of the model name and document text selects the saved index. Editing the text triggers a rebuild.
 5. **[Search](src/retriever.py).** The same encoder converts the user question into a vector. FAISS compares it with the documents using dot products. For normalized vectors these are cosine similarities. The bot retrieves three candidates and checks the best score and its lead over the runner-up. A score is not a probability.
-6. **[Check coverage](src/chatbot.py).** Weak or ambiguous matches trigger the exact refusal. A small list of important qualifiers also blocks mismatches. For example, a question about a refundable application fee shares words with row 1, but that row says nothing about refunds.
-7. **[Generate and verify](src/llm.py).** FLAN-T5-small is a compact instruction-tuned language model. It receives the question and the best answer as context and is asked to copy the full answer or abstain. An exact match is displayed as verified generation. If it says unknown the bot refuses. Other deviations are replaced by the original source quote. This keeps numbers and dates intact. A wrong retrieval can still produce an irrelevant quote. The qualifier list is incomplete and specific to this dataset.
+6. **[Check coverage](src/retriever.py).** The best score must reach 0.54 and lead the next candidate by at least 0.035. Each FAQ has a topic pattern and a vocabulary for supported paraphrases. The question must match the topic and use words covered by the row, accepted synonyms or common wording. For example, the application fee row gives an amount but cannot answer whether credit cards are accepted. Unknown details and missing rules trigger a refusal.
+7. **[Generate and verify](src/llm.py).** [Chatbot](src/chatbot.py) sends the question and the selected answer to FLAN-T5-small. The model can copy the evidence or abstain. The app checks the generated text against the full answer, ignoring trailing periods. A mismatch or abstention returns the refusal without a citation.
 8. **Display.** [app.py](app.py) caches the model across requests. Streamlit stores each conversation separately, shows a spinner during retrieval, and lets the user clear history.
 9. **Evaluate.** With the optional evaluation script, run `.\.venv\Scripts\python.exe evaluate.py` to regenerate [the test report](test_report.md). Each test specifies the expected row ID or zero for refusal. Check the actual text, citation and method. These examples help tune the system. New questions should be tested separately.
-10. **Share.** Review the separately supplied screenshots and the report. For GitHub, create an empty repository, add its URL as origin, then push the local branch. Never include credentials or local model folders.
+10. **Inspect the interface.** See [home](screenshots/home.png), [answer and citation](screenshots/answer.png), [paraphrase](screenshots/paraphrase.png) and [refusal](screenshots/refusal.png).
+
+## Scope and testing
+
+The [43 regression cases](test_report.md) include all 16 original FAQ questions, seven paraphrases and 20 unsupported requests. They check the answer and citation together. The nine additional review questions include other institutions, payment methods, waiver procedures and graduate admissions.
+
+The scope checks are conservative. New wording can cause a valid question to be refused, and matching words do not guarantee that two questions mean the same thing. Keep CSV IDs stable and update SCOPE in src/retriever.py when changing the FAQ. Add tests for both supported questions and nearby unsupported requests.
 
 ## Troubleshooting
 

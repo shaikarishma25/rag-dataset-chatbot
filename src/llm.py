@@ -24,4 +24,4 @@ class LanguageModel:
             return FALLBACK, "model abstained"
         if draft.rstrip(".") == answer.rstrip("."):
             return draft.rstrip(".") + ".", "verified generation"
-        return answer, "source quote"
+        return FALLBACK, "unverified generation"
